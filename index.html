@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アイコン表示アプリ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#fff8ec;color:#3d3830}
+header{position:sticky;top:0;background:rgba(255,248,236,.96);padding:14px 16px 10px;border-bottom:1px solid #eadfc9;z-index:2}
+h1{font-size:20px;margin:0 0 4px}.sub{font-size:13px;color:#7a6f5d;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button.tag{border:1px solid #d8c9a8;background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}
+button.tag.on{background:#5da85f;border-color:#5da85f;color:#fff;font-weight:700}
+input[type=search]{flex:1;min-width:140px;padding:8px 12px;border:1px solid #d8c9a8;border-radius:999px;font-size:15px;background:#fff}
+.size{display:flex;align-items:center;gap:6px;font-size:13px;color:#7a6f5d}
+main{padding:16px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tile),1fr));gap:18px 14px;justify-items:center}
+a.tile{width:var(--tile);text-decoration:none;color:inherit;text-align:center}
+.frame{width:var(--tile);height:var(--tile);background:var(--c,#f6a8c6);border:1px solid rgba(0,0,0,.08);border-radius:18%;box-shadow:0 3px 10px rgba(120,90,40,.14);overflow:hidden;display:flex;align-items:center;justify-content:center;padding:7px}
+.frame img{width:100%;height:100%;object-fit:cover;display:block;border-radius:13%}
+.fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(255,255,255,.78);color:#4a4238;border-radius:13%;font-weight:700;font-size:15px;line-height:1.4;word-break:break-all}
+.name{margin-top:7px;font-size:13px;line-height:1.35;min-height:2.7em}
+.cat{font-size:11px;color:#9a8b70}
+#count{font-size:13px;color:#7a6f5d;margin:0 0 12px}
+@media(prefers-color-scheme:dark){body{background:#22201c;color:#f0ead9}header{background:rgba(34,32,28,.96);border-color:#444}button.tag,input[type=search]{background:#33302a;color:#f0ead9;border-color:#555}.frame{background:#33302a;border-color:#555}}
+</style></head><body>
+<header><h1>アイコン表示アプリ</h1>
+<div class="sub">GitHubに置いたアプリ 17件（2026-12-23時点）。アイコンを押すと開きます。</div>
+<div class="row" id="tags"></div>
+<div class="row" style="margin-top:8px"><input type="search" id="q" placeholder="名前で探す">
+<label class="size">大きさ <input type="range" id="size" min="72" max="180" value="112"></label></div></header>
+<main><p id="count"></p><div id="grid"></div></main>
+<script>
+const APPS=[{"name": "物語で覚える語彙", "cat": "英語・語彙", "tag": "英語", "url": "https://sophie-mm.github.io/monogatari-vocab/", "icon": null}, {"name": "SMART 英検1級 語彙", "cat": "英検1級", "tag": "英検", "url": "https://sophie-mm.github.io/smart-eiken1/", "icon": "icon.png?v=43"}, {"name": "英検1級リスニング模試 S1", "cat": "英検1級", "tag": "英検", "url": "https://sophie-mm.github.io/eiken1-listening-s1/", "icon": null}, {"name": "英単語パズルタイピングゲーム", "cat": "英検1級", "tag": "英検", "url": "https://sophie-mm.github.io/eiken1-word-puzzle/", "icon": null}, {"name": "英作525文 駒並べ", "cat": "英検1級", "tag": "英検", "url": "https://sophie-mm.github.io/eiken1-essay-komanarabe1/", "icon": null}, {"name": "英検準1級 単語アプリ", "cat": "英検準1級", "tag": "英検", "url": "https://sophie-mm.github.io/eiken-pre1-tango/", "icon": null}, {"name": "英検2級 単語アプリ", "cat": "英検2級", "tag": "英検", "url": "https://sophie-mm.github.io/eiken2-tango/", "icon": null}, {"name": "英検4級 単語・塊・例文", "cat": "英検4級", "tag": "英検", "url": "https://sophie-mm.github.io/eiken4-tango/", "icon": null}, {"name": "英検5級 単語・塊・例文", "cat": "英検5級", "tag": "英検", "url": "https://sophie-mm.github.io/eiken5-tango/", "icon": null}, {"name": "自分の声で英単語 試作", "cat": "英語・試作", "tag": "英語", "url": "https://sophie-mm.github.io/my-voice-english-trial/", "icon": null}, {"name": "音声 前置きカッター", "cat": "英検・道具", "tag": "道具", "url": "https://sophie-mm.github.io/eiken-audio-cutter/", "icon": null}, {"name": "文章図解ツール", "cat": "道具・文書", "tag": "道具", "url": "https://sophie-mm.github.io/bunsho-zukai/", "icon": null}, {"name": "陽だまり学園", "cat": "日常・子ども", "tag": "日常", "url": "https://sophie-mm.github.io/hidamari-gakuen/", "icon": null}, {"name": "ルナの介護記録", "cat": "日常・介護", "tag": "日常", "url": "https://sophie-mm.github.io/luna-kaigo-record/", "icon": null}, {"name": "お小遣いアプリ［親側］", "cat": "日常・お金", "tag": "日常", "url": "https://sophie-mm.github.io/okozukai-parent/", "icon": null}, {"name": "お小遣いアプリ［子供側］", "cat": "日常・お金", "tag": "日常", "url": "https://sophie-mm.github.io/okozukai-child/", "icon": null}, {"name": "進撃のメモ帳", "cat": "日常・メモ", "tag": "日常", "url": "https://sophie-mm.github.io/shingeki-memocho/", "icon": null}];
+const COLORS={"音声 前置きカッター": "#d3a6e8", "陽だまり学園": "#f7d774", "ルナの介護記録": "#8fd0b2", "お小遣いアプリ［親側］": "#8ec9ee", "お小遣いアプリ［子供側］": "#8ec9ee", "進撃のメモ帳": "#f4a261", "文章図解ツール": "#6fc3c7"};
+const ENGLISH_PINK="#f6a8c6";
+const CANDIDATES=["icon.png","icon-192.png","icon-512.png","apple-touch-icon.png","favicon.png","favicon.ico"];
+let tag="すべて";
+const tags=["すべて","英検","英語","日常","道具"];
+const tagsEl=document.getElementById("tags");
+tags.forEach(t=>{const b=document.createElement("button");b.className="tag"+(t===tag?" on":"");b.textContent=t;
+ b.onclick=()=>{tag=t;document.querySelectorAll("button.tag").forEach(x=>x.classList.toggle("on",x.textContent===t));render()};tagsEl.appendChild(b)});
+document.getElementById("q").oninput=render;
+const sizeEl=document.getElementById("size");
+function applySize(){document.documentElement.style.setProperty("--tile",sizeEl.value+"px")}
+sizeEl.oninput=applySize;applySize();
+function iconCandidates(app){
+ const list=app.icon?[app.icon]:[];
+ return list.concat(CANDIDATES.filter(c=>!list.includes(c))).map(c=>app.url+c);
+}
+function render(){
+ const q=document.getElementById("q").value.trim();
+ const list=APPS.filter(a=>(tag==="すべて"||a.tag===tag)&&(!q||a.name.includes(q)||a.cat.includes(q)));
+ document.getElementById("count").textContent=list.length+"件";
+ const grid=document.getElementById("grid");grid.innerHTML="";
+ list.forEach(app=>{
+  const a=document.createElement("a");a.className="tile";a.href=app.url;a.target="_blank";a.rel="noopener";
+  const frame=document.createElement("div");frame.className="frame";frame.style.setProperty("--c",COLORS[app.name]||ENGLISH_PINK);
+  const img=document.createElement("img");img.alt=app.name;img.loading="lazy";
+  const cands=iconCandidates(app);let i=0;
+  img.onerror=()=>{i++;if(i<cands.length){img.src=cands[i]}else{img.remove();
+    const f=document.createElement("div");f.className="fallback";f.textContent=app.name;frame.appendChild(f)}};
+  img.src=cands[0];frame.appendChild(img);a.appendChild(frame);
+  const name=document.createElement("div");name.className="name";name.textContent=app.name;a.appendChild(name);
+  const cat=document.createElement("div");cat.className="cat";cat.textContent=app.cat;a.appendChild(cat);
+  grid.appendChild(a);
+ });
+}
+render();
+</script></body></html>
